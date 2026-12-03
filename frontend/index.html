@@ -18,6 +18,7 @@
         <input type="file" id="file" accept="image/*,video/*" hidden>
         <span id="dropText">点击或拖入图片 / 视频</span>
       </label>
+      <p class="privacy-note">素材会发送到演示服务器临时处理，不会作为作品保存。图片限 25 MB，视频限 100 MB。</p>
 
       <div class="row">
         <label>风格方向</label>
@@ -90,6 +91,7 @@
       <div class="videoview" id="videoview" hidden>
         <video id="resultVideo" controls playsinline></video>
         <p class="vhint">左：原图　·　右：调色后</p>
+        <a class="download" id="downloadVideo" download="自适应滤镜-调色结果.mp4">下载调色后视频</a>
       </div>
 
       <div class="compare" id="compare" hidden>
@@ -100,6 +102,7 @@
           <div class="badge left">原图</div>
           <div class="badge right">调色后</div>
         </div>
+        <a class="download" id="downloadImage" download="自适应滤镜-调色结果.jpg">下载调色后图片</a>
       </div>
     </section>
 

@@ -102,7 +102,9 @@ async function processVideo() {
       throw new Error(e.error || ("HTTP " + res.status));
     }
     const blob = await res.blob();
-    $("resultVideo").src = URL.createObjectURL(blob);
+    const resultUrl = URL.createObjectURL(blob);
+    $("resultVideo").src = resultUrl;
+    $("downloadVideo").href = resultUrl;
     $("videoview").hidden = false;
     setStatus("完成");
   } catch (err) {
@@ -114,6 +116,9 @@ async function processVideo() {
 
 function render(d, rebuildPanel) {
   $("afterImg").src = d.result;
+  $("downloadImage").href = d.result;
+  $("downloadImage").download = "自适应滤镜-调色结果.jpg";
+  $("downloadImage").textContent = "下载调色后图片";
   $("beforeImg").src = d.original;
   $("segImg").src = d.segmentation;
   $("beforeImg").style.clipPath = "inset(0 50% 0 0)";

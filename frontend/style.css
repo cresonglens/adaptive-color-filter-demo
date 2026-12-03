@@ -27,6 +27,7 @@ main.has-panel { grid-template-columns: 260px 1fr 320px; }
   text-align: center; color: #9a9aa2; cursor: pointer; transition: .15s;
 }
 .file-drop:hover, .file-drop.drag { border-color: #8a8df0; color: #c9c9ff; }
+.privacy-note { color: #777986; font-size: 11px; margin-top: -12px; }
 .row { display: flex; flex-direction: column; gap: 6px; }
 .row.switch { flex-direction: row; align-items: center; justify-content: space-between; }
 label { font-size: 13px; color: #c2c2c9; }
@@ -78,6 +79,12 @@ button:disabled { background: #2c3040; color: #6c6c78; cursor: not-allowed; }
 
 /* 照片在上、分割图在下，腾出右侧给参数面板 */
 .compare { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.download {
+  justify-self: end; display: inline-block; background: #6f72e6; color: #fff;
+  border-radius: 9px; padding: 9px 14px; font-size: 13px; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.download:hover { background: #8184f0; }
 
 .videoview { background: #16181f; border: 1px solid #23262f; border-radius: 12px; padding: 14px; }
 .videoview video { width: 100%; border-radius: 8px; display: block; background: #000; }

@@ -24,6 +24,8 @@ app = FastAPI(title="自适应滤镜 Demo")
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 MAX_SIDE = 1280  # 处理前限制最长边，控制耗时
+MAX_IMAGE_BYTES = 25 * 1024 * 1024
+MAX_VIDEO_BYTES = 100 * 1024 * 1024
 
 # 分割结果缓存：参数面板反复调色时，同一张图不必重跑分割模型（最慢的一步）。
 _SEG_CACHE = OrderedDict()
@@ -69,7 +71,9 @@ async def process(
     overrides: str = Form(""),
 ):
     try:
-        data = await image.read()
+        data = await image.read(MAX_IMAGE_BYTES + 1)
+        if len(data) > MAX_IMAGE_BYTES:
+            return JSONResponse({"error": "图片不能超过 25 MB"}, status_code=413)
         img = _read_image(data)
     except ValueError as e:
         return JSONResponse({"error": str(e)}, status_code=400)
@@ -112,8 +116,12 @@ async def process_video_ep(
     ext = os.path.splitext(video.filename or "")[1] or ".mp4"
     in_path = os.path.join(tmpdir, "in" + ext)
     out_path = os.path.join(tmpdir, "out.mp4")
+    data = await video.read(MAX_VIDEO_BYTES + 1)
+    if len(data) > MAX_VIDEO_BYTES:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+        return JSONResponse({"error": "视频不能超过 100 MB"}, status_code=413)
     with open(in_path, "wb") as fh:
-        fh.write(await video.read())
+        fh.write(data)
 
     try:
         # 离线处理放线程池，避免阻塞事件循环；限分辨率/分割频率控制耗时
