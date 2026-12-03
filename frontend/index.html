@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能色彩 · 自适应滤镜 Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>智能色彩 <span class="sub">· 自适应滤镜</span></h1>
+    <p class="tagline">按画面内容分区调色 — 天空、人脸、植被、水面各自优化</p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <label class="file-drop" id="drop">
+        <input type="file" id="file" accept="image/*,video/*" hidden>
+        <span id="dropText">点击或拖入图片 / 视频</span>
+      </label>
+
+      <div class="row">
+        <label>风格方向</label>
+        <select id="style">
+          <option value="natural">自然增强</option>
+          <option value="travel">旅行通透</option>
+          <option value="sport">运动高能</option>
+          <option value="cinematic">电影感</option>
+          <option value="night_clear">夜景清透</option>
+          <option value="portrait_friendly">人像友好</option>
+          <option value="snow_clean">雪景清透</option>
+          <option value="film_gold">胶片·柯达金200</option>
+          <option value="hasselblad">哈苏自然色</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label>强度 <span id="strengthVal">100%</span></label>
+        <input type="range" id="strength" min="0" max="1" step="0.05" value="1">
+        <div class="hint">自然 ←→ 强烈</div>
+      </div>
+
+      <div class="row switch">
+        <label for="protect">保护肤色</label>
+        <input type="checkbox" id="protect" checked>
+      </div>
+
+      <button id="run" disabled>开始调色</button>
+      <div class="status" id="status"></div>
+
+      <div class="seg" id="seg" hidden>
+        <h3>分割识别</h3>
+        <img id="segImg" alt="分割">
+        <div class="legend">
+          <span><i style="background:#2f6bff"></i>天空</span>
+          <span><i style="background:#ffa94d"></i>雪地</span>
+          <span><i style="background:#f05a5a"></i>人</span>
+          <span><i style="background:#5adc5a"></i>植被</span>
+          <span><i style="background:#1fc6c6"></i>水面</span>
+          <span><i style="background:#8c8c8c"></i>结构/地面</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="viewer">
+      <div class="meta" id="meta"></div>
+
+      <div class="empty" id="empty">
+        <div class="empty-art">
+          <svg viewBox="0 0 64 64" width="64" height="64" fill="none"
+               stroke="currentColor" stroke-width="2.2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="12" width="52" height="40" rx="4"></rect>
+            <circle cx="22" cy="26" r="5"></circle>
+            <path d="M6 44l14-12 10 8 8-7 16 14"></path>
+          </svg>
+        </div>
+        <h2>上传一张图片，看看它如何分区调色</h2>
+        <p>左侧选择图片后点「开始调色」。系统会识别画面内容，对天空、人脸、植被、水面分别优化。</p>
+        <div class="scene-tags">
+          <span>🏞️ 海边 / 天空</span>
+          <span>🧑 人像 / Vlog</span>
+          <span>🌲 森林 / 植被</span>
+          <span>🌃 夜景</span>
+          <span>🏔️ 雪景</span>
+        </div>
+        <p class="empty-hint">提示：首次调色需联网下载分割模型（约 15MB），之后即走本地缓存。</p>
+      </div>
+
+      <div class="videoview" id="videoview" hidden>
+        <video id="resultVideo" controls playsinline></video>
+        <p class="vhint">左：原图　·　右：调色后</p>
+      </div>
+
+      <div class="compare" id="compare" hidden>
+        <div class="stage">
+          <img id="afterImg" alt="调色后">
+          <img id="beforeImg" alt="原图" class="before">
+          <input type="range" id="slider" min="0" max="100" value="50">
+          <div class="badge left">原图</div>
+          <div class="badge right">调色后</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel" hidden>
+      <div class="panel-head">
+        <h3>参数面板 <span class="sub2">自己调</span></h3>
+        <button id="reset" class="ghost">重置为场景推荐</button>
+      </div>
+      <p class="panel-tip">拖动即时预览。调的就是后端真实参数，强度滑杆仍会整体缩放。</p>
+      <div id="panelBody"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
