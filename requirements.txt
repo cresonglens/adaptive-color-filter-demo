@@ -1,9 +1,10 @@
 torch
 transformers
+torchvision
 fastapi
 uvicorn[standard]
 pillow
 numpy
 opencv-python-headless
 python-multipart
-gradio>=5,<6
+gradio>=6,<7

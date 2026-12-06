@@ -6,6 +6,15 @@ import numpy as np
 
 from backend import grade, scenes, segment
 
+try:
+    import spaces
+
+    gpu = spaces.GPU(duration=60)
+except ImportError:
+    # Keep local runs working without Hugging Face's Spaces runtime package.
+    def gpu(fn):
+        return fn
+
 MAX_SIDE = 1280
 STYLE_CHOICES = [(label, key) for key, label in scenes.STYLE_LABELS.items()]
 REGION_LABELS = {
@@ -18,6 +27,7 @@ REGION_LABELS = {
 }
 
 
+@gpu
 def process_photo(image_rgb, style, strength, protect_skin):
     if image_rgb is None:
         raise gr.Error("请先上传一张照片。")
@@ -104,3 +114,6 @@ with gr.Blocks(title="智能色彩 · 自适应滤镜") as demo:
     )
 
 demo.queue(max_size=8)
+
+if __name__ == "__main__":
+    demo.launch()
