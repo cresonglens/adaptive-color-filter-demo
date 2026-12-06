@@ -6,3 +6,4 @@ pillow
 numpy
 opencv-python-headless
 python-multipart
+gradio>=5,<6

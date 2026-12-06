@@ -3,8 +3,8 @@ title: 智能色彩 · 自适应滤镜 Demo
 emoji: 🎨
 colorFrom: indigo
 colorTo: purple
-sdk: docker
-app_port: 7860
+sdk: gradio
+app_file: hf_app.py
 ---
 
 # 智能色彩 · 自适应滤镜 Demo
@@ -47,16 +47,18 @@ python3 -m venv venv
 
 然后打开 http://127.0.0.1:8000 。首次运行需下载 Python 依赖；首次调色时，Transformers 会从 Hugging Face 下载图像分割模型并缓存到本机。Hugging Face 在这里仅提供模型文件，不托管或运行本 Demo。模型下载需要网络；图片处理本身在运行服务的本机完成。模型加载及视频处理耗时取决于设备性能。
 
-## 发布在线体验
+## 免费在线体验
 
-GitHub 用于托管代码；GitHub Pages 不能运行本项目的 FastAPI/PyTorch 后端。要让访客直接上传照片体验，可把项目 Docker 容器发布到 Hugging Face Spaces：
+GitHub 用于托管代码；GitHub Pages 不能运行本项目的 FastAPI/PyTorch 后端。免费体验版使用 Hugging Face Spaces 的 Gradio SDK，入口为 [hf_app.py](hf_app.py)，可上传照片、选择风格、调整强度、保护肤色并查看调色和分割结果。Docker 版本仍保留在 [Dockerfile](Dockerfile)，但 Hugging Face 当前将 Docker Space 标为付费方案。
 
-1. 将本项目推送到 GitHub 的公开仓库。
-2. 在 Hugging Face 创建一个新的 **Docker Space**，使用本 README 中的 Docker Space 配置（端口 `7860`）。
-3. 将 GitHub 仓库同步到该 Space 的代码仓库。可用 Space 提供的 Git 仓库作为部署目标；更新时把新的 `main` 分支代码同步过去，Space 会自动构建。
-4. 等 Space 状态变为运行中后，把它的网址分享给访客。
+创建 Hugging Face Space 时选择 **Gradio** 和 **CPU Basic（Free）**。创建后把 Space 仓库添加为 Git 远程并推送代码：
 
-本仓库的 GitHub Actions 只检查 Docker 镜像能否构建，不会自动同步或发布到 Hugging Face。首次在线调色需要服务器下载分割模型；请选择有足够内存的硬件。访客上传的照片会发送到 Space 所在服务器临时处理。当前图片处理在内存中完成，视频临时文件在处理结束后删除；部署前应确认平台的数据处理和存储政策适合你的用途。
+```bash
+git remote add hf https://huggingface.co/spaces/<你的用户名>/<Space名称>
+git push hf main
+```
+
+之后更新代码时分别推送到 GitHub 和 Space。首次调色需要服务器联网下载分割模型；免费实例可能休眠，唤醒和首次处理需要等待。访客照片会上传到 Space 所在服务器临时处理，请仅上传适合发送到云端的照片。Hugging Face 要求用有写入权限的访问凭据推送 Space 仓库；不要把访问令牌写进远程地址或提交到 GitHub。
 
 ## 处理流程
 
