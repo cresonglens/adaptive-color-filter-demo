@@ -61,12 +61,12 @@ async function process(overrides, rebuildPanel) {
 
   try {
     const res = await fetch("/api/process", { method: "POST", body: fd });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "处理失败");
+    const data = await readApiResponse(res);
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     render(data, rebuildPanel);
     setStatus("完成");
   } catch (err) {
-    setStatus("错误：" + err.message);
+    setStatus("错误：" + requestError(err));
   } finally {
     inflight = false;
     if (queued) { const q = queued; queued = null; process(q.overrides, q.rebuildPanel); }
@@ -98,8 +98,8 @@ async function processVideo() {
   try {
     const res = await fetch("/api/process_video", { method: "POST", body: fd });
     if (!res.ok) {
-      const e = await res.json().catch(() => ({ error: "处理失败" }));
-      throw new Error(e.error || ("HTTP " + res.status));
+      const e = await readApiResponse(res);
+      throw new Error(e.error || `HTTP ${res.status}`);
     }
     const blob = await res.blob();
     const resultUrl = URL.createObjectURL(blob);
@@ -108,7 +108,7 @@ async function processVideo() {
     $("videoview").hidden = false;
     setStatus("完成");
   } catch (err) {
-    setStatus("错误：" + err.message);
+    setStatus("错误：" + requestError(err));
   } finally {
     $("run").disabled = false;
   }
@@ -151,6 +151,27 @@ function labelRegion(k) {
            water: "水面", structure: "结构/地面" }[k] || k;
 }
 function setStatus(t) { $("status").textContent = t; }
+
+function requestError(err) {
+  if (/^HTTP 5\d\d/.test(err?.message || "")) {
+    return `${err.message}：后端处理失败。请查看运行 run.bat 的终端窗口中的 Python 错误详情。`;
+  }
+  if (err instanceof TypeError && /fetch/i.test(err.message)) {
+    return "无法连接调色后端。请确认服务正在运行；本地运行请用 run.bat 启动，并访问 http://127.0.0.1:8000。直接打开 HTML 或使用 GitHub Pages 无法处理图片。";
+  }
+  return err?.message || "请求失败";
+}
+
+async function readApiResponse(res) {
+  const body = await res.text();
+  if (!body) return {};
+  try {
+    return JSON.parse(body);
+  } catch {
+    const detail = body.replace(/\s+/g, " ").trim().slice(0, 180);
+    throw new Error(`HTTP ${res.status}${detail ? `：${detail}` : ""}`);
+  }
+}
 
 // ---- 参数面板 ----
 const AUTO_DEFS = [

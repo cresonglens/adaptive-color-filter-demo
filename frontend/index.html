@@ -18,7 +18,7 @@
         <input type="file" id="file" accept="image/*,video/*" hidden>
         <span id="dropText">点击或拖入图片 / 视频</span>
       </label>
-      <p class="privacy-note">素材会发送到演示服务器临时处理，不会作为作品保存。图片限 25 MB，视频限 100 MB。</p>
+      <p class="privacy-note">素材会发送到运行 Demo 的设备临时处理，不会作为作品保存。本地运行时在本机处理，在线体验时会上传到服务器。图片限 25 MB，视频限 100 MB。</p>
 
       <div class="row">
         <label>风格方向</label>
@@ -85,7 +85,7 @@
           <span>🌃 夜景</span>
           <span>🏔️ 雪景</span>
         </div>
-        <p class="empty-hint">提示：首次调色需联网下载分割模型（约 15MB），之后即走本地缓存。</p>
+        <p class="empty-hint">提示：首次调色需联网从 Hugging Face 下载分割模型；之后缓存在运行服务的设备。</p>
       </div>
 
       <div class="videoview" id="videoview" hidden>

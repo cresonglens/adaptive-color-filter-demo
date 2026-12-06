@@ -85,7 +85,20 @@ async def process(
         except json.JSONDecodeError:
             return JSONResponse({"error": "overrides 不是合法 JSON"}, status_code=400)
 
-    seg = _segment_cached(data, img)
+    try:
+        seg = _segment_cached(data, img)
+    except OSError as e:
+        # The model is fetched lazily on first use. Keep network/cache failures
+        # actionable for local users instead of returning an opaque HTML 500.
+        detail = str(e).splitlines()[0][:240] if str(e) else type(e).__name__
+        return JSONResponse(
+            {"error": (
+                "本地分割模型加载失败。首次调色需要从 Hugging Face 下载模型；"
+                "请检查网络或代理设置后重试。模型下载地址："
+                f"{segment.MODEL_NAME}。详情：{detail}"
+            )},
+            status_code=503,
+        )
     info = scenes.build(img, seg["ratios"], style, seg.get("snow_ratio", 0.0))
     plan = scenes.apply_overrides(info["plan"], ov)
     out = grade.grade(img, seg, plan, float(strength), bool(protect_skin))

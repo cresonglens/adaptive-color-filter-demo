@@ -1,22 +1,69 @@
 @echo off
-chcp 65001 >nul
+setlocal
 cd /d "%~dp0"
 
-where python >nul 2>nul || (echo 需要 Python 3.9+，请先安装：https://www.python.org/downloads/ & pause & exit /b)
+rem Prefer the Python 3.15 path shown by the Python install manager.
+set "PYTHON_EXE=%LOCALAPPDATA%\Python\pythoncore-3.15-64\python.exe"
+if exist "%PYTHON_EXE%" goto python_found
 
-if not exist venv (
-  echo 首次运行：创建虚拟环境...
-  python -m venv venv
-)
-call venv\Scripts\activate
+rem Fall back to python.exe on PATH.
+where python >nul 2>nul
+if errorlevel 1 goto python_missing
+set "PYTHON_EXE=python"
 
-echo 安装/检查依赖（首次较慢，需联网下载约 1GB，请耐心等待）...
-python -m pip install --quiet --upgrade pip
-pip install --quiet -r requirements.txt
+:python_found
+echo Checking Python 3.15...
+"%PYTHON_EXE%" -c "import sys; print(sys.version); raise SystemExit(0 if sys.version_info[:2] == (3, 15) else 1)"
+if errorlevel 1 goto python_failed
+
+if exist "venv\Scripts\python.exe" goto check_venv
+echo Creating virtual environment...
+"%PYTHON_EXE%" -m venv venv
+if errorlevel 1 goto setup_failed
+
+:check_venv
+venv\Scripts\python.exe -c "import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 15) else 1)" >nul 2>nul
+if errorlevel 1 goto wrong_venv
+
+echo Installing or checking dependencies. This can take several minutes...
+venv\Scripts\python.exe -m pip install --upgrade pip
+if errorlevel 1 goto setup_failed
+venv\Scripts\python.exe -m pip install -r requirements.txt
+if errorlevel 1 goto setup_failed
 
 echo.
-echo 启动中... 浏览器将打开 http://127.0.0.1:8000
-echo （首次调色会自动下载分割模型约 100MB，需联网。关闭：本窗口按 Ctrl+C）
+echo Starting the app. Keep this window open.
+echo When Uvicorn says it is running, open http://127.0.0.1:8000
+echo The first image may take time while the segmentation model downloads.
 echo.
-start "" http://127.0.0.1:8000
-uvicorn backend.app:app --port 8000
+venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+if errorlevel 1 goto server_failed
+echo The server has stopped.
+pause
+exit /b 0
+
+:python_missing
+echo Python was not found. Install Python 3.15 or add python.exe to PATH.
+pause
+exit /b 1
+
+:python_failed
+echo Could not run Python 3.15. Check the Python installation path.
+pause
+exit /b 1
+
+:wrong_venv
+echo The existing venv was created with a different Python version.
+echo Delete the venv folder in this project, then run this file again.
+pause
+exit /b 1
+
+:setup_failed
+echo Setup failed. Read the error above. Python 3.15 may not have compatible PyTorch packages yet.
+pause
+exit /b 1
+
+:server_failed
+echo The backend stopped with an error. Read the error above.
+pause
+exit /b 1
